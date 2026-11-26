@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f7fbfb;
+  --foreground: #162325;
+  --muted: #5b6f73;
+  --primary: #047c89;
+  --primary-strong: #055f69;
+  --surface: #ffffff;
+  --border: #d8e6e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(4, 124, 137, 0.35);
+  outline-offset: 3px;
+}
