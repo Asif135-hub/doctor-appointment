@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Page, usePatientTheme } from '@/components/patient-ui';
 
@@ -19,7 +19,11 @@ export default function ConfirmationScreen() {
         Your appointment and secure cancellation token have been saved to this device.
       </Text>
       <Link href="/appointments" asChild>
-        <Pressable accessibilityRole="button" accessibilityLabel="View my appointments" style={[styles.button, { marginTop: 22 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="View my appointments"
+          style={StyleSheet.flatten([styles.button, { marginTop: 22 }])}
+        >
           <Ionicons name="calendar-outline" size={17} color={colors.buttonText} />
           <Text style={styles.buttonText}>View my appointments</Text>
         </Pressable>

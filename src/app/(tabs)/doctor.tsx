@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDoctorAuth } from '@/auth/session';
 import { Loading, Page, usePatientTheme } from '@/components/patient-ui';
@@ -59,7 +59,11 @@ export default function DoctorPortalTab() {
             Use the same credentials as the Carely web portal, or create a new doctor account.
           </Text>
           <Link href="/doctor/login" asChild>
-            <Pressable accessibilityRole="button" accessibilityLabel="Doctor sign in" style={[styles.button, { marginTop: 6 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Doctor sign in"
+              style={StyleSheet.flatten([styles.button, { marginTop: 6 }])}
+            >
               <Text style={styles.buttonText}>Sign in</Text>
             </Pressable>
           </Link>

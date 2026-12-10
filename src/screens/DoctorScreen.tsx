@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDoctorAvailability, useDoctorProfile, shareDoctorProfile } from '@/hooks/patient-data';
 import { Loading, Page, Problem, usePatientTheme } from '@/components/patient-ui';
@@ -95,7 +95,7 @@ export default function DoctorScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Continue booking with ${doctor.name} at ${selected.startTime}`}
-            style={[styles.button, { marginTop: 22 }]}
+            style={StyleSheet.flatten([styles.button, { marginTop: 22 }])}
           >
             <Text style={styles.buttonText}>Continue with {selected.startTime}</Text>
             <Ionicons name="arrow-forward" size={16} color={colors.buttonText} />

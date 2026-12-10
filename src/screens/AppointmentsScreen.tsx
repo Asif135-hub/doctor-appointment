@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Link } from 'expo-router';
 import { Loading, Page, Problem, usePatientTheme } from '@/components/patient-ui';
@@ -25,7 +25,11 @@ export default function AppointmentsScreen() {
           <Text style={styles.docName}>No appointments yet</Text>
           <Text style={styles.small}>When you book a visit, it will appear here.</Text>
           <Link href="/" asChild>
-            <Pressable accessibilityRole="button" accessibilityLabel="Find a doctor" style={[styles.button, { marginTop: 16 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Find a doctor"
+              style={StyleSheet.flatten([styles.button, { marginTop: 16 }])}
+            >
               <Text style={styles.buttonText}>Find a doctor</Text>
             </Pressable>
           </Link>
