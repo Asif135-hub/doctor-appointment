@@ -1,29 +1,49 @@
 # dependencies
-node_modules
+node_modules/
 .npm-cache/
 
-# next
-.next
-out
+# Expo
+.expo/
+.expo-home/
+dist/
+web-build/
+expo-env.d.ts
 
-# production
-build
+# Next.js (backend)
+backend/.next/
+backend/out/
+backend/build/
+backend/node_modules/
+backend/prisma/*.db
+backend/prisma/*.db-journal
 
-# env
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+/ios
+/android
+
+# Metro
+.metro-health-check*
+
+# env files (never commit secrets)
 .env
 .env*.local
+backend/.env
+backend/.env*.local
 
 # logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
 pnpm-debug.log*
-
-# prisma
-prisma/*.db
-prisma/*.db-journal
 
 # misc
 .DS_Store
 *.pem
-tsconfig.tsbuildinfo
+*.tsbuildinfo

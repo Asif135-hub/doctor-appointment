@@ -6,10 +6,10 @@ Reserve a selected appointment slot with patient contact details and receive imm
 
 ## Constraints
 
-- Routes live in `mobile/src/app/book.tsx` and `mobile/src/app/confirmation.tsx`, rendering `BookingScreen.tsx` and `ConfirmationScreen.tsx`.
-- Validates input on the client (`validateBookingDetails` in `mobile/src/data/logic.ts`) and on the server (`bookingSchema` in `lib/validations.ts`).
-- Uses the shared transactional booking service (`bookAppointment` in `lib/booking-service.ts`) so two requests cannot book the same slot.
-- Saves the created appointment and cancellation token to SQLite (`saveAppointment` in `mobile/src/data/local-db.ts`) before navigating to confirmation.
+- Routes live in `src/app/book.tsx` and `src/app/confirmation.tsx`, rendering `BookingScreen.tsx` and `ConfirmationScreen.tsx`.
+- Validates input on the client (`validateBookingDetails` in `src/data/logic.ts`) and on the server (`bookingSchema` in `backend/lib/validations.ts`).
+- Uses the shared transactional booking service (`bookAppointment` in `backend/lib/booking-service.ts`) so two requests cannot book the same slot.
+- Saves the created appointment and cancellation token to SQLite (`saveAppointment` in `src/data/local-db.ts`) before navigating to confirmation.
 
 ## Acceptance Criteria
 

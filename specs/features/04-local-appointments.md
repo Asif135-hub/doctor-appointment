@@ -6,8 +6,8 @@ View previously booked appointments stored on the device after restarting the ap
 
 ## Constraints
 
-- Route lives in `mobile/src/app/appointments.tsx` and renders `mobile/src/screens/AppointmentsScreen.tsx`.
-- SQLite table `appointments` is initialized in `mobile/src/data/local-db.ts` via `SQLiteProvider` in `mobile/src/app/_layout.tsx`.
+- Route lives in `src/app/appointments.tsx` and renders `src/screens/AppointmentsScreen.tsx`.
+- SQLite table `appointments` is initialized in `src/data/local-db.ts` via `SQLiteProvider` in `src/app/_layout.tsx`.
 - Local appointments are read via TanStack Query (`useLocalAppointments`) and cancelled via `useCancelAppointment` (`DELETE /api/mobile/appointments`) with optimistic update and rollback on failure.
 - Cancellation tokens are never logged or exposed in public endpoints.
 

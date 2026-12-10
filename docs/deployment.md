@@ -2,35 +2,40 @@
 
 ## Current status
 
-The backend is **not deployed**. The intended setup is the Next.js API on Vercel with a MySQL-compatible hosted database. The mobile app's `.env.local` currently points at a development API and must be changed to the deployed API origin before the teacher can use it away from the development computer.
+The backend (`backend/`) is ready to deploy on Vercel with a MySQL-compatible hosted database (e.g., TiDB Cloud). Set the root `.env` (or `.env.local`) `EXPO_PUBLIC_API_URL` to the deployed backend URL before grading so the teacher can run `npx expo start` straight from the repo root without a local database running.
 
-## Backend deployment
+## Backend deployment (`backend/`)
 
 1. Create a MySQL-compatible hosted database and note its connection string.
-2. Create a Vercel project from this repository with the repository root as the project root. Use the detected Next.js build settings.
+2. Create a Vercel project from this repository and set **Root Directory** to `backend`. Use the detected Next.js build settings.
 3. Add these environment variables in the Vercel project settings:
    - `DATABASE_URL` — hosted database connection string.
    - `AUTH_SECRET` — a long, random secret.
    - `NEXT_PUBLIC_APP_URL` — the deployed backend URL.
-   - Configure `RESEND_API_KEY` and `EMAIL_FROM` only if appointment email delivery is required.
-4. Run `npm run prisma:deploy` once against the hosted database from a secure local terminal, then redeploy if needed.
-5. Seed the teacher test doctor account with `npm run seed` if the grading flow needs a pre-existing doctor. Share that account privately with the teacher.
-6. Check that `https://<backend-host>/api/mobile/doctors` returns a JSON response before handing it in.
+   - Configure `RESEND_API_KEY` and `EMAIL_FROM` (or SMTP variables) if appointment email delivery is enabled.
+4. Run `cd backend && npm run prisma:deploy` once against the hosted database from a secure local terminal, then redeploy if needed.
+5. Seed the teacher test doctor account with `cd backend && npm run seed` if the grading flow needs a pre-existing doctor. Share that account privately with the teacher.
+6. Verify that `https://<backend-host>/api/mobile/doctors` returns a JSON response before handing in.
 
 Do not commit `.env` or paste production credentials into issues, chat exports, or this repository.
 
-## Expo app configuration
+## Expo app configuration (repository root)
 
-For Expo Go grading, create `mobile/.env.local` with:
+For Expo Go grading, copy `.env.example` to `.env` (or `.env.local`) at the repository root with:
 
 ```env
 EXPO_PUBLIC_API_URL=https://<backend-host>
 ```
 
-Start the API first, then run `npx expo start` from `mobile/` and scan the QR code. The teacher should be able to read the doctor directory and complete a booking without the developer's laptop or Docker database running.
+Then run directly from the repository root:
 
-To host the browser build separately, deploy the `mobile/` directory as a static Vercel project with build command `npx expo export --platform web` and output directory `dist`. `mobile/vercel.json` provides the cross-origin isolation headers used by Expo SQLite on web. Set `EXPO_PUBLIC_API_URL` for that project to the same backend origin.
+```bash
+npm install
+npx expo start
+```
+
+Scan the QR code in Expo Go (or press `w` for web).
 
 ## Private hand-in
 
-Give the teacher the deployed API URL, the required `.env` values or a teacher-specific `.env` file, and test account credentials through the private channel requested by the teacher. Never put the live secrets or password in GitHub.
+Send the teacher the GitHub repo link, the `.env` containing `EXPO_PUBLIC_API_URL`, and test doctor credentials through Teams. Never commit live secrets or passwords to GitHub.

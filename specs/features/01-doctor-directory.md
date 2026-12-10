@@ -6,9 +6,9 @@ Browse participating doctors and their specializations on the home screen so a p
 
 ## Constraints
 
-- Route lives in `mobile/src/app/index.tsx` and renders `mobile/src/screens/HomeScreen.tsx`.
-- Fetches live data from `GET /api/mobile/doctors` through `useDoctorDirectory` (`mobile/src/hooks/patient-data.ts`) and `parseDoctorList` (`mobile/src/data/api.ts`).
-- Colours come from `mobile/src/constants/theme.ts` (light and dark mode).
+- Route lives in `src/app/index.tsx` and renders `src/screens/HomeScreen.tsx`.
+- Fetches live data from `GET /api/mobile/doctors` through `useDoctorDirectory` (`src/hooks/patient-data.ts`) and `parseDoctorList` (`src/data/api.ts`).
+- Colours come from `src/constants/theme.ts` (light and dark mode).
 - Only public doctor fields (`id`, `name`, `specialization`, `description`, `phone`, `availableSlots`) are returned by the API.
 
 ## Acceptance Criteria

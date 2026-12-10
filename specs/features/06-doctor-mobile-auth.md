@@ -6,10 +6,10 @@ Allow doctors to register an account or sign in from the Expo mobile app, restor
 
 ## Constraints
 
-- Routes live in `mobile/src/app/doctor/login.tsx`, `register.tsx`, and `account.tsx`.
-- Backend routes live in `app/api/mobile/auth/{register,login,me}/route.ts` with rate limiting and signed JWT tokens (`lib/mobile-auth.ts`).
-- Session state is managed in `mobile/src/auth/session.tsx` using `expo-secure-store` on native (`localStorage` on web) and runtime validation (`parseDoctorSession`).
-- Colours come from `mobile/src/constants/theme.ts`.
+- Routes live in `src/app/doctor/login.tsx`, `register.tsx`, and `account.tsx`.
+- Backend routes live in `backend/app/api/mobile/auth/{register,login,me}/route.ts` with rate limiting and signed JWT tokens (`backend/lib/mobile-auth.ts`).
+- Session state is managed in `src/auth/session.tsx` using `expo-secure-store` on native (`localStorage` on web) and runtime validation (`parseDoctorSession`).
+- Colours come from `src/constants/theme.ts`.
 
 ## Acceptance Criteria
 

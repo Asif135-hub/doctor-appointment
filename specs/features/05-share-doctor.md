@@ -6,8 +6,8 @@ Share a doctor's name, specialization, description, and public profile link usin
 
 ## Constraints
 
-- Triggered from the Share button on `mobile/src/screens/DoctorScreen.tsx`.
-- Share message formatting lives in `formatDoctorShareMessage` (`mobile/src/data/logic.ts`) and platform sharing lives in `shareDoctorProfile` (`mobile/src/hooks/patient-data.ts`).
+- Triggered from the Share button on `src/screens/DoctorScreen.tsx`.
+- Share message formatting lives in `formatDoctorShareMessage` (`src/data/logic.ts`) and platform sharing lives in `shareDoctorProfile` (`src/hooks/patient-data.ts`).
 - Uses React Native's built-in `Share.share` on iOS/Android, with `navigator.share` / clipboard fallback on web.
 - No extra native dependencies required (runs in Expo Go).
 

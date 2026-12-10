@@ -6,10 +6,10 @@ Review a doctor's profile and pick an available appointment time on a chosen dat
 
 ## Constraints
 
-- Route lives in `mobile/src/app/doctor/[id].tsx` and renders `mobile/src/screens/DoctorScreen.tsx`.
+- Route lives in `src/app/doctor/[id].tsx` and renders `src/screens/DoctorScreen.tsx`.
 - Fetches profile via `GET /api/mobile/doctors/[doctorId]` and open slots via `GET /api/mobile/doctors/[doctorId]/availability?date=YYYY-MM-DD`.
-- Backend validates `YYYY-MM-DD` dates and filters out past slots using `Europe/Amsterdam` clinic time (`lib/time.ts`).
-- Colours come from `mobile/src/constants/theme.ts`.
+- Backend validates `YYYY-MM-DD` dates and filters out past slots using `Europe/Amsterdam` clinic time (`backend/lib/time.ts`).
+- Colours come from `src/constants/theme.ts`.
 
 ## Acceptance Criteria
 

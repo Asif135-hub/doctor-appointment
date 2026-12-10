@@ -17,7 +17,7 @@ Find an available doctor and book an appointment slot.
 
 ## Data
 
-- **API**: Carely Next.js 16 backend (`EXPO_PUBLIC_API_URL` configured in `mobile/.env.local`, never committed; template in `mobile/.env.example`). Patient endpoints are public; doctor endpoints use a signed Bearer token from `/api/mobile/auth/login`.
+- **API**: Carely Next.js 16 backend (`EXPO_PUBLIC_API_URL` configured in `.env.local`, never committed; template in `.env.example`). Patient endpoints are public; doctor endpoints use a signed Bearer token from `/api/mobile/auth/login`.
 - **Endpoints**:
   - `GET /api/mobile/doctors` — public doctor directory with upcoming open slot counts.
   - `GET /api/mobile/doctors/[doctorId]` — public doctor profile.
@@ -29,8 +29,8 @@ Find an available doctor and book an appointment slot.
 
 ## Technical choices
 
-- **Stored in SQLite**: Appointment summaries and their cancellation tokens (`mobile/src/data/local-db.ts`), instead of requiring patient accounts with a private server endpoint. Patients can book without registering, and their bookings and cancellation ability persist after restarting the app.
-- **Native feature**: Native platform Share sheet (`Share.share` with web fallback in `mobile/src/hooks/patient-data.ts`, triggered on `mobile/src/screens/DoctorScreen.tsx`), instead of local notification reminders. Sharing lets patients send a doctor's profile to family or caregivers without requiring notification permissions.
+- **Stored in SQLite**: Appointment summaries and their cancellation tokens (`src/data/local-db.ts`), instead of requiring patient accounts with a private server endpoint. Patients can book without registering, and their bookings and cancellation ability persist after restarting the app.
+- **Native feature**: Native platform Share sheet (`Share.share` with web fallback in `src/hooks/patient-data.ts`, triggered on `src/screens/DoctorScreen.tsx`), instead of local notification reminders. Sharing lets patients send a doctor's profile to family or caregivers without requiring notification permissions.
 
 ## Technical core
 
@@ -45,7 +45,7 @@ Find an available doctor and book an appointment slot.
 
 ## Optional
 
-- [x] Dark mode: every screen looks right, all colours from the theme (`mobile/src/constants/theme.ts`)
+- [x] Dark mode: every screen looks right, all colours from the theme (`src/constants/theme.ts`)
 - [x] Clean TypeScript: no `any`, no `as` casts, no `@ts-ignore`
 - [x] No warnings: no `console.log`, none in the terminal or on screen
 - [x] Tests: one per feature on the logic, `npm test` passes
