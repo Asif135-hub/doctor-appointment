@@ -1,15 +1,25 @@
 # Feature 3: Book appointment
 
-## User story
-As a patient, I want to book an available slot with my contact details.
+## Goal
 
-## Plan
-1. Validate patient inputs on client and server.
-2. Reserve the slot and create the appointment in one database transaction.
-3. Return confirmation and cancellation token once.
-4. Save the appointment summary and token to local SQLite.
+Reserve a selected appointment slot with patient contact details and receive immediate confirmation without creating an account.
 
-## Acceptance criteria
-- Invalid details show a clear message.
-- If a slot was taken meanwhile, the app explains and allows the user to choose again.
-- Patient appointment data is not exposed through directory/profile endpoints.
+## Constraints
+
+- Routes live in `mobile/src/app/book.tsx` and `mobile/src/app/confirmation.tsx`, rendering `BookingScreen.tsx` and `ConfirmationScreen.tsx`.
+- Validates input on the client (`validateBookingDetails` in `mobile/src/data/logic.ts`) and on the server (`bookingSchema` in `lib/validations.ts`).
+- Uses the shared transactional booking service (`bookAppointment` in `lib/booking-service.ts`) so two requests cannot book the same slot.
+- Saves the created appointment and cancellation token to SQLite (`saveAppointment` in `mobile/src/data/local-db.ts`) before navigating to confirmation.
+
+## Acceptance Criteria
+
+- [x] Invalid name, email, or phone shows a clear inline error without calling the API.
+- [x] Valid submission atomically marks the slot `BOOKED` and creates one appointment record.
+- [x] If another patient booked the slot first, the API returns HTTP `409` and the screen explains that the slot is no longer available.
+- [x] Successful booking persists the summary and `cancellationToken` in SQLite and opens the confirmation screen.
+- [x] Email delivery failures do not break or roll back a completed booking.
+
+## Out of Scope
+
+- Patient accounts or online payment processing.
+- Rescheduling an existing appointment in-place.

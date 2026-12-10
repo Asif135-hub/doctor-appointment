@@ -1,13 +1,24 @@
 # Feature 5: Share doctor profile
 
-## User story
-As a patient, I want to share a doctor's profile with someone who may need care.
+## Goal
 
-## Plan
-1. Build a concise title, specialty, description, and profile URL.
-2. Invoke React Native's platform Share API.
-3. Show the web share behavior where supported by the browser.
+Share a doctor's name, specialization, description, and public profile link using the phone's native share sheet.
 
-## Acceptance criteria
-- The user can open the native share sheet on iOS/Android.
-- Dismissing the share sheet leaves the app usable.
+## Constraints
+
+- Triggered from the Share button on `mobile/src/screens/DoctorScreen.tsx`.
+- Share message formatting lives in `formatDoctorShareMessage` (`mobile/src/data/logic.ts`) and platform sharing lives in `shareDoctorProfile` (`mobile/src/hooks/patient-data.ts`).
+- Uses React Native's built-in `Share.share` on iOS/Android, with `navigator.share` / clipboard fallback on web.
+- No extra native dependencies required (runs in Expo Go).
+
+## Acceptance Criteria
+
+- [x] Tapping "Share profile" opens the native share sheet on iOS and Android.
+- [x] Shared text includes the doctor's name, specialization, description, and public profile URL.
+- [x] On web, uses browser share or copies details to the clipboard with confirmation.
+- [x] Dismissing the share sheet leaves the doctor screen responsive with no error banner.
+
+## Out of Scope
+
+- Sharing private patient booking details or cancellation tokens.
+- Generating custom share images or QR codes.

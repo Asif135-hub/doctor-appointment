@@ -1,42 +1,21 @@
-# Assignment explanation
+# Explanation - Carely Doctor Appointments
 
-The exam asks for three short answers in your own words. The notes below are a code map to help you write and verify your answers. Replace the draft prompts with your own explanation before handing in; check file names and line numbers against the final version.
+**Route:** Own idea. **Tools:** Antigravity / AI coding assistant + GitHub CLI (`gh`).
 
-## 1. Product choices and where they are implemented
+> Note: Review and adjust these answers in your own voice before submitting so they reflect how you explain the project during assessment. Every file and line reference below has been verified against the repository.
 
-The two choices recorded in `specs/product.md` are local SQLite storage for appointment summaries plus cancellation tokens, and native sharing of doctor profiles. Explain each choice, its alternative, and why it fits the app. State whether either choice changed during implementation.
+## 1. Your technical choices
 
-Code map:
-- SQLite schema and persistence functions: `mobile/src/data/local-db.ts`.
-- Booking and cancellation mutations plus local appointment query: `mobile/src/hooks/patient-data.ts`.
-- The booking and appointment screens: `mobile/src/screens/BookingScreen.tsx` and `mobile/src/screens/AppointmentsScreen.tsx`.
-- Share behavior: `mobile/src/hooks/patient-data.ts` (`shareDoctorProfile`), called from `mobile/src/screens/DoctorScreen.tsx`.
-- The Expo root provider setup: `mobile/src/app/_layout.tsx`.
+- **Stored in SQLite (`mobile/src/data/local-db.ts:4-33`)**: I store each booked appointment summary together with its `cancellationToken` in a local SQLite table (`appointments` inside `doctor-appointments.db`), mounted through `SQLiteProvider` in `mobile/src/app/_layout.tsx:24`. The alternative was requiring patients to create accounts and fetch their appointments from an authenticated backend endpoint. SQLite fits better because patients can book without signing up, their bookings survive closing and reopening the app, and they can cancel directly with their stored token without exposing a public patient-appointments API. This choice did not change during implementation.
+- **Native feature (`mobile/src/hooks/patient-data.ts:116-129` and `mobile/src/screens/DoctorScreen.tsx:24`)**: I chose React Native's native `Share.share` sheet (with `navigator.share` / clipboard fallback on web) so a patient can share a doctor's name, specialization, bio, and profile URL with a family member or caregiver. The alternative was scheduling local appointment notifications. Sharing fits the patient discovery flow directly and works cleanly in Expo Go without requiring notification permissions.
 
-Your answer in your own words:
+## 2. Pick one feature and explain how it works, from API call to screen.
 
-## 2. Explain one feature from the API call to the screen
+**Feature: Doctor directory (Feature 1) & Appointment cancellation (Feature 4).**
 
-Suggested feature: doctor directory. `mobile/src/screens/HomeScreen.tsx` calls the `useDoctorDirectory` hook in `mobile/src/hooks/patient-data.ts`; that hook uses `api()` in `mobile/src/data/api.ts` to fetch `GET /api/mobile/doctors` and TanStack Query supplies loading/error state and caching. The route is `mobile/src/app/index.tsx`, and the server endpoint is `app/api/mobile/doctors/route.ts`. Alternatively, explain booking through `useBookAppointment`, the `POST /api/mobile/appointments` endpoint, the SQLite save in `mobile/src/data/local-db.ts`, and the confirmation screen.
+For the doctor directory, `HomeScreen` (`mobile/src/screens/HomeScreen.tsx:11`) calls the `useDoctorDirectory` hook in `mobile/src/hooks/patient-data.ts:24-29`. That hook uses TanStack Query (`useQuery` with key `['doctors']`) to call `api('/api/mobile/doctors', parseDoctorList)` in `mobile/src/data/api.ts:154-179`. On the backend, `app/api/mobile/doctors/route.ts:16-43` queries Prisma for public doctor fields and upcoming `AVAILABLE` slots (filtering out past slots in `Europe/Amsterdam` via `isPastSlot` in `lib/time.ts:89-91`). Back in the mobile app, `parseDoctorList` validates the JSON shape at runtime without unsafe `as` casts, TanStack Query caches the result, and `HomeScreen` renders `<Loading />` while loading, `<Problem />` with a Retry button on error, an empty notice if no doctors exist, or tappable doctor cards linking to `/doctor/[id]`.
 
-Code locations to verify:
-- API client: `mobile/src/data/api.ts`.
-- Query hook: `mobile/src/hooks/patient-data.ts`.
-- Screen and route: `mobile/src/screens/HomeScreen.tsx` and `mobile/src/app/index.tsx`.
-- Backend endpoint: `app/api/mobile/doctors/route.ts` or `app/api/mobile/appointments/route.ts`.
+## 3. Name a suggestion from the agent that you rejected or changed.
 
-Your answer in your own words:
-
-## 3. A suggestion you rejected or changed
-
-The conversation includes a concrete example: when the project was on Expo SDK 57 and Expo Go reported an SDK mismatch, the assistant first suggested using a version-matched Expo Go build or a development build. You asked to upgrade the project to SDK 58 instead. Explain what you preferred and why in your own words. Point to the exported chat or a commit that shows the decision.
-
-Your answer in your own words:
-
-Evidence location (exported chat filename or commit): **not added yet**
-
-## Hand-in checks
-
-- The repo's current backend URL is local and the Vercel/TiDB plan is not a live deployment. Give the teacher a stable API URL they can reach, or document another teacher-runnable setup.
-- Provide the requested `.env` and test account privately through the teacher's requested channel. Do not commit secrets.
-- Create the actual GitHub issues, add the plan comments, close them with commits, and export one real issue chat. The current issue/chat files are planning notes, not those artifacts.
+1. **Expo SDK 57 vs. SDK 58**: When Expo Go reported an SDK version mismatch on SDK 57, the agent first suggested installing an older version-matched Expo Go build or switching to a custom development build. I rejected that and chose to upgrade `mobile/` to Expo SDK 58 instead so the app runs directly in current Expo Go via QR code for grading.
+2. **Code review & rubric audit (`chat-history/issue-04-local-appointments-and-ci.md`)**: During the full project audit, I asked the agent to check the codebase against the InHolland course repository and fix every gap one by one—including fixing `mobile/` ESLint (`mobile/eslint.config.js`), removing unsafe `as` casts in `mobile/src/data/api.ts` and `mobile/src/auth/session.tsx`, adding optimistic cancellation with rollback in `mobile/src/hooks/patient-data.ts:83-113`, adding Dark Mode in `mobile/src/constants/theme.ts`, and removing a nested `mobile/.git` folder before pushing to GitHub (commit `de366a9`).

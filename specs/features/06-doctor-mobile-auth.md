@@ -1,21 +1,25 @@
-# Doctor mobile sign-in and registration
+# Feature 6: Doctor mobile sign-in and registration
 
-## User story
+## Goal
 
-As a doctor, I want to create an account or sign in from the Expo app so I can use Carely on my phone.
+Allow doctors to register an account or sign in from the Expo mobile app, restore their session on launch, view their account summary, and sign out.
 
-## Acceptance criteria
+## Constraints
 
-- A doctor can register with name, email, phone, license number, specialization, and a confirmed password.
-- The API validates submissions with the same rules as web registration and reports duplicate email/license conflicts.
-- A registered doctor can sign in with the same credentials used on the web.
-- The API returns a signed, expiring mobile session; the app stores it in encrypted device storage on iOS/Android and browser storage on web.
-- The app restores and validates a saved session on startup and supports signing out.
-- The home screen links to doctor sign-in and registration, and the signed-in doctor can view their account details.
+- Routes live in `mobile/src/app/doctor/login.tsx`, `register.tsx`, and `account.tsx`.
+- Backend routes live in `app/api/mobile/auth/{register,login,me}/route.ts` with rate limiting and signed JWT tokens (`lib/mobile-auth.ts`).
+- Session state is managed in `mobile/src/auth/session.tsx` using `expo-secure-store` on native (`localStorage` on web) and runtime validation (`parseDoctorSession`).
+- Colours come from `mobile/src/constants/theme.ts`.
 
-## Implementation locations
+## Acceptance Criteria
 
-- API routes: `app/api/mobile/auth/`
-- Session token validation: `lib/mobile-auth.ts`
-- Mobile screens: `mobile/src/app/doctor/`
-- Session storage and provider: `mobile/src/auth/session.tsx`
+- [x] A doctor can register with name, email, phone, medical license number, specialization, and confirmed password.
+- [x] Duplicate email or license number returns HTTP `409` with a clear error message.
+- [x] A registered doctor can sign in and receive a signed Bearer token validated by `/api/mobile/auth/me`.
+- [x] Restarting the app restores and verifies the saved session automatically.
+- [x] Signing out clears stored credentials and returns to the home screen.
+
+## Out of Scope
+
+- Creating/disabling availability slots or managing patient appointments inside the mobile app (available in the web doctor dashboard).
+- Password reset or email verification flows.

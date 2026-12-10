@@ -1,58 +1,60 @@
-# Product specification: Carely Doctor Appointments
+# Carely Doctor Appointments
 
-## Goal
-Help patients find a doctor, book an available appointment, and keep the booking and cancellation option accessible on their device.
-
-## Users
-- Patients looking for a participating doctor and an open appointment.
-- The existing web dashboard remains the doctor's management interface.
-
-## Phase 1 scope
-The Expo Router application runs on iOS, Android, and web. Patients can browse doctors, view availability, book and cancel appointments, and share doctor profiles. Doctors can create an account and sign in from the app; the app shows their account profile, while appointment and availability management remains in the web dashboard.
+Carely is a cross-platform mobile appointment app for patients to browse participating doctors, inspect live availability, book an open time slot without creating an account, keep their bookings and cancellation tokens on their phone, and share doctor profiles. Doctors can also register and sign in on mobile, while full schedule management stays in the companion Next.js web portal.
 
 ## Core action
-Book an available time with a doctor.
+
+Find an available doctor and book an appointment slot.
 
 ## Features
-1. Browse the live doctor directory.
-2. View a doctor profile and browse available dates/times.
-3. Book a selected slot and receive confirmation.
-4. Save appointments and cancellation tokens in SQLite; view them after restarting and cancel a future confirmed booking.
-5. Share a doctor profile using the platform share sheet, with a browser fallback.
-6. Register and sign in as a doctor, restore the session, view account details, and sign out.
 
-## Product decisions
+1. [Doctor directory](./features/01-doctor-directory.md)
+2. [Doctor profile and availability](./features/02-doctor-profile-and-share.md)
+3. [Book appointment](./features/03-book-appointment.md)
+4. [My appointments and cancellation](./features/04-local-appointments.md)
+5. [Share doctor profile](./features/05-share-doctor.md)
+6. [Doctor mobile sign-in and registration](./features/06-doctor-mobile-auth.md)
 
-### SQLite data
-- **Chosen:** store a small appointment summary and its cancellation token on the device.
-- **Alternative:** require patients to create accounts and fetch their appointments from a private server endpoint.
-- **Reason:** the patient flow does not need an account; the saved token lets a patient find and cancel a booking after closing and reopening the app. The app stores only the fields needed for that flow.
-- **Code:** `mobile/src/data/local-db.ts` initializes and writes/reads/cancels appointment rows; `mobile/src/hooks/patient-data.ts` connects those operations to TanStack Query; `mobile/src/screens/BookingScreen.tsx` and `AppointmentsScreen.tsx` present the patient flow.
+## Data
 
-### Native feature
-- **Chosen:** share a doctor profile through the native share sheet.
-- **Alternative:** schedule local appointment reminders or add haptics.
-- **Reason:** sharing helps a patient send a doctor's profile to someone who is helping them choose care, and it does not require notification permissions or a reminder scheduling flow.
-- **Code:** `mobile/src/hooks/patient-data.ts` (`shareDoctorProfile`) implements platform sharing; `mobile/src/screens/DoctorScreen.tsx` calls it from the profile screen.
+- **API**: Carely Next.js 16 backend (`EXPO_PUBLIC_API_URL` configured in `mobile/.env.local`, never committed; template in `mobile/.env.example`). Patient endpoints are public; doctor endpoints use a signed Bearer token from `/api/mobile/auth/login`.
+- **Endpoints**:
+  - `GET /api/mobile/doctors` — public doctor directory with upcoming open slot counts.
+  - `GET /api/mobile/doctors/[doctorId]` — public doctor profile.
+  - `GET /api/mobile/doctors/[doctorId]/availability?date=YYYY-MM-DD` — bookable open slots for a date (`Europe/Amsterdam`).
+  - `POST /api/mobile/appointments` — atomic transactional slot reservation and booking.
+  - `DELETE /api/mobile/appointments` — patient cancellation using stored `cancellationToken`.
+  - `POST /api/mobile/auth/register`, `POST /api/mobile/auth/login`, `GET /api/mobile/auth/me` — doctor registration, login, and session verification.
+- **Stored on the phone**: SQLite (`doctor-appointments.db`, table `appointments`: `id`, `doctorId`, `doctorName`, `patientName`, `date`, `startTime`, `endTime`, `cancellationToken`, `status`). Doctor session token stored in `expo-secure-store` on native (`localStorage` on web).
 
-## Data and architecture
-- Expo Router + TypeScript client shared by native platforms and browsers.
-- TanStack Query owns server state and doctor authentication, booking, and cancellation mutations in `mobile/src/hooks/`.
-- Next.js Route Handlers expose a small public patient API; Prisma accesses the existing MySQL-compatible database only on the server.
-- Expo SQLite stores patient appointment summaries and bearer cancellation tokens locally. No patient appointment list endpoint is exposed.
-- `EXPO_PUBLIC_API_URL` configures the API origin. Keep credentials and database secrets on the backend.
+## Technical choices
 
-## Acceptance criteria
-- A user can browse doctors and open slots from live API responses.
-- A valid booking atomically reserves the slot; two requests cannot book the same slot.
-- Booking confirmation is written to SQLite and remains after app restart.
-- A saved, future confirmed appointment can be cancelled with its stored token.
-- The app gives loading/error/empty feedback instead of silently failing.
-- Doctor profiles can be shared using the native share sheet or browser share support.
-- `npx expo start` serves the app and `npx expo start --web` runs it in a browser.
+- **Stored in SQLite**: Appointment summaries and their cancellation tokens (`mobile/src/data/local-db.ts`), instead of requiring patient accounts with a private server endpoint. Patients can book without registering, and their bookings and cancellation ability persist after restarting the app.
+- **Native feature**: Native platform Share sheet (`Share.share` with web fallback in `mobile/src/hooks/patient-data.ts`, triggered on `mobile/src/screens/DoctorScreen.tsx`), instead of local notification reminders. Sharing lets patients send a doctor's profile to family or caregivers without requiring notification permissions.
+
+## Technical core
+
+- [x] Runs in Expo Go
+- [x] Live data through TanStack Query
+- [x] At least 2 screens with Expo Router
+- [x] Something in SQLite that survives a restart
+- [x] Loading and error state on every load
+- [x] One native feature: Native Share sheet on doctor profile screen
+- [x] TypeScript and ESLint without errors
+- [x] UI, data and logic in separate files
+
+## Optional
+
+- [x] Dark mode: every screen looks right, all colours from the theme (`mobile/src/constants/theme.ts`)
+- [x] Clean TypeScript: no `any`, no `as` casts, no `@ts-ignore`
+- [x] No warnings: no `console.log`, none in the terminal or on screen
+- [x] Tests: one per feature on the logic, `npm test` passes
+- [x] CI: lint, tsc, and tests on every push (`.github/workflows/ci.yml`)
+- [x] Accessibility: button labels, roles, and largest text size support
+- [x] Optimistic update: instant cancellation UI with automatic rollback on failure
 
 ## Out of scope
-Doctor appointment/availability management in the native app, patient accounts, push reminders, payments, telemedicine, and production clinical advice.
 
-## Hosting plan
-Proposed: Next.js backend on Vercel Hobby and MySQL-compatible database on TiDB Cloud Starter. The project has not been deployed yet. Do not mark hosting acceptance complete until a stable URL is configured and tested by the student.
+- Patient accounts or patient login.
+- Managing doctor availability or clinic schedules inside the mobile app (handled in the web dashboard).
+- Payments, insurance billing, push notifications, telemedicine video calls, or medical advice.

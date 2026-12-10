@@ -8,17 +8,31 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Carely Doctor Appointment System — Agent Instructions
+# Carely Doctor Appointments
 
-## Architecture & Boundaries
-- **Backend (`app/`, `lib/`, `prisma/`)**: Next.js 16 App Router (`proxy.ts` instead of deprecated `middleware.ts`), Prisma ORM with MySQL, Auth.js credentials for doctors, and Zod validation. Database credentials, `AUTH_SECRET`, and email secrets stay strictly on the server.
-- **Mobile (`mobile/`)**: Expo Router (SDK 58) + React Native + TypeScript + TanStack Query + Expo SQLite. See [mobile/AGENTS.md](./mobile/AGENTS.md) for mobile-specific rules.
-- **Shared booking rules**: All appointment creation, cancellation, and completion transactions live in `lib/booking-service.ts` and are reused by both web Server Actions (`lib/appointments.ts`) and mobile API routes (`app/api/mobile/appointments/route.ts`).
+A cross-platform doctor appointment mobile app (Expo React Native) backed by a Next.js 16 + Prisma + MySQL API (`EXPO_PUBLIC_API_URL`).
+
+## Course Workflow & Structure Rules
+- Expo Router, TanStack Query, `expo-sqlite`. Must run in Expo Go.
+- Strict separation of concerns in `mobile/`:
+  - Routes in `mobile/src/app/` (thin wrappers only).
+  - Screen UI in `mobile/src/screens/` and reusable UI in `mobile/src/components/`.
+  - Data hooks and mutations in `mobile/src/hooks/`.
+  - API client, runtime parsers, pure domain logic, and SQLite access in `mobile/src/data/`.
+  - Light/Dark theme tokens in `mobile/src/constants/theme.ts`.
+- Do not put `fetch` calls or SQL queries directly in screens.
+- Shared setup (always reuse — never create a duplicate):
+  - API client & runtime parsers: `mobile/src/data/api.ts` (`api`, `queryClient`, `parseDoctorList`, `parseAppointment`, etc.)
+  - Local SQLite database: `mobile/src/data/local-db.ts` (`doctor-appointments.db`, mounted in `mobile/src/app/_layout.tsx`)
+  - Theme palette (Light & Dark): `mobile/src/constants/theme.ts` (`useThemeColors`, `lightColors`, `darkColors`)
+  - Doctor session provider: `mobile/src/auth/session.tsx` (`DoctorAuthProvider`, `useDoctorAuth`)
+  - Backend booking transactions: `lib/booking-service.ts` (shared by `lib/appointments.ts` and `app/api/mobile/appointments/route.ts`)
+- Before writing code for an issue: post a plan (which files, how, open questions) and a `- [ ]` task list as one comment on the issue with `gh issue comment`. Wait for confirmation, then tick off tasks with `gh issue comment --edit-last` while building.
 
 ## Project Lessons & Rules
 - **Timezone discipline**: All clinic dates and slot times use `Europe/Amsterdam` (`lib/time.ts`). Never compare wall-clock slot times against UTC without `combineSlotDateTime` / `isPastSlot`, and never compute "today" with `new Date().toISOString().slice(0, 10)` when filtering clinic schedules.
 - **Atomic slot booking & rebooking**: Reserve slots inside a Prisma `$transaction` using conditional `updateMany({ where: { id, status: "AVAILABLE" } })`. Keep cancelled appointment rows for history and allow rebooking released slots.
 - **Resilient email delivery**: Always wrap SMTP/Resend calls in `try/catch` after DB commits so an email outage never turns a completed booking or cancellation into a 500 error.
-- **Clean TypeScript**: Avoid `any`, `@ts-ignore`, and unsafe `as` casts. Use runtime type guards or Zod schemas at API and storage boundaries.
-- **Thin routes & separation of concerns**: Keep Expo Router files in `mobile/src/app/` thin; put UI in `mobile/src/screens/` & `mobile/src/components/`, hooks/mutations in `mobile/src/hooks/`, and API/SQLite access in `mobile/src/data/`.
+- **Clean TypeScript**: No `any`, no `@ts-ignore`, and no `as` casts (`as const` is fine). Use runtime type guards or Zod schemas at API and storage boundaries.
+- **Mobile specifics**: See [mobile/AGENTS.md](./mobile/AGENTS.md) for Expo SDK 58 rules (safe-area insets, flattened styles on `Link asChild`, no nested `.git` inside `mobile/`).
 - **Verification**: Before declaring any task done, run `npm test`, `npx tsc --noEmit`, and `npm run lint` in the root AND `npm test`, `npx tsc --noEmit`, and `npm run lint` in `mobile/`.
