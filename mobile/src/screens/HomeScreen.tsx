@@ -2,10 +2,11 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useDoctorAuth } from '@/auth/session';
 import { useDoctorDirectory } from '@/hooks/patient-data';
-import { C, Loading, Page, Problem, styles } from '@/components/patient-ui';
+import { Loading, Page, Problem, usePatientTheme } from '@/components/patient-ui';
 
 export default function HomeScreen() {
   const compact = useWindowDimensions().width < 600;
+  const { colors, styles } = usePatientTheme();
   const { session } = useDoctorAuth();
   const { data, isLoading, error } = useDoctorDirectory();
 
@@ -27,8 +28,8 @@ export default function HomeScreen() {
       <Text style={styles.small}>{session ? 'You are signed in to your doctor account.' : 'Sign in or create an account to join the Carely directory.'}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
         {session
-          ? <Link href="/doctor/account" accessibilityRole="link" accessibilityLabel="Open doctor account" style={{ color: C.teal, fontWeight: '800', paddingVertical: 8 }}>Open doctor account</Link>
-          : <><Link href="/doctor/login" accessibilityRole="link" accessibilityLabel="Doctor sign in" style={{ color: C.teal, fontWeight: '800', paddingVertical: 8 }}>Doctor sign in</Link><Link href="/doctor/register" accessibilityRole="link" accessibilityLabel="Create doctor account" style={{ color: C.teal, fontWeight: '800', paddingVertical: 8 }}>Create account</Link></>}
+          ? <Link href="/doctor/account" accessibilityRole="link" accessibilityLabel="Open doctor account" style={{ color: colors.teal, fontWeight: '800', paddingVertical: 8 }}>Open doctor account</Link>
+          : <><Link href="/doctor/login" accessibilityRole="link" accessibilityLabel="Doctor sign in" style={{ color: colors.teal, fontWeight: '800', paddingVertical: 8 }}>Doctor sign in</Link><Link href="/doctor/register" accessibilityRole="link" accessibilityLabel="Create doctor account" style={{ color: colors.teal, fontWeight: '800', paddingVertical: 8 }}>Create account</Link></>}
       </View>
     </View>
 
@@ -39,8 +40,8 @@ export default function HomeScreen() {
           <View style={styles.avatar}><Text style={styles.avatarText}>{doctor.name.replace('Dr. ', '').split(' ').map((part) => part[0]).join('').slice(0, 2)}</Text></View>
           <Text style={styles.docName}>{doctor.name}</Text><Text style={styles.specialty}>{doctor.specialization}</Text>
           <Text numberOfLines={3} style={styles.small}>{doctor.description || 'Personal, attentive care for every patient.'}</Text>
-          <Text style={[styles.small, { color: C.teal, fontWeight: '700' }]}>{doctor.availableSlots ?? 0} upcoming appointments</Text>
-          <Text style={[styles.small, { color: C.teal, fontWeight: '800' }]}>View profile & availability →</Text>
+          <Text style={[styles.small, { color: colors.teal, fontWeight: '700' }]}>{doctor.availableSlots ?? 0} upcoming appointments</Text>
+          <Text style={[styles.small, { color: colors.teal, fontWeight: '800' }]}>View profile & availability →</Text>
         </Pressable>
       </Link>)}
     </View>}
