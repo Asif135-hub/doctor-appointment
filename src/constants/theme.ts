@@ -14,6 +14,29 @@ export type ThemeColors = {
   buttonText: string;
 };
 
+export const fonts = {
+  regular: 'PlusJakartaSans-Regular',
+  medium: 'PlusJakartaSans-Medium',
+  semiBold: 'PlusJakartaSans-SemiBold',
+  bold: 'PlusJakartaSans-Bold',
+  extraBold: 'PlusJakartaSans-ExtraBold',
+} as const;
+
+export const spacing = {
+  xs: 6,
+  sm: 10,
+  md: 16,
+  lg: 22,
+  xl: 28,
+} as const;
+
+export const radius = {
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 24,
+} as const;
+
 export const lightColors: ThemeColors = {
   ink: '#152d2b',
   muted: '#586b68',

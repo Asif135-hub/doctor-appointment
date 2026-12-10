@@ -46,6 +46,7 @@ Find an available doctor and book an appointment slot.
 ## Optional
 
 - [x] Dark mode: every screen looks right, all colours from the theme (`src/constants/theme.ts`)
+- [x] Design (not Pokédex): consistent Carely style with custom `Plus Jakarta Sans` font (`expo-font`), native bottom tabs, and unified theme tokens
 - [x] Clean TypeScript: no `any`, no `as` casts, no `@ts-ignore`
 - [x] No warnings: no `console.log`, none in the terminal or on screen
 - [x] Tests: one per feature on the logic, `npm test` passes
